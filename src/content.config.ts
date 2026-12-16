@@ -6,6 +6,7 @@ import config from "@/config";
 export const BLOG_PATH = "src/content/posts";
 
 const posts = defineCollection({
+  // Private files: see isPrivateSegment in src/utils/privatePath.ts (same rule as `[^_]`).
   loader: glob({ pattern: "**/[^_]*.{md,mdx}", base: `./${BLOG_PATH}` }),
   schema: ({ image }) =>
     z.object({

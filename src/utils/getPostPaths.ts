@@ -1,6 +1,7 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { BLOG_PATH } from "@/content.config";
 import { slugifyStr } from "./slugify";
+import { isPrivateSegment } from "./privatePath";
 import config from "@/config";
 
 function getPostPathSegments(filePath: string | undefined): string[] {
@@ -9,7 +10,7 @@ function getPostPathSegments(filePath: string | undefined): string[] {
       ?.replace(BLOG_PATH, "")
       .split("/")
       .filter(path => path !== "")
-      .filter(path => !path.startsWith("_"))
+      .filter(path => !isPrivateSegment(path))
       .slice(0, -1)
       .map(segment => slugifyStr(segment)) ?? []
   );
