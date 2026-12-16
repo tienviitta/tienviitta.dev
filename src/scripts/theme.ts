@@ -1,30 +1,30 @@
-const THEME_KEY = "theme";
-const LIGHT = "light";
-const DARK = "dark";
+import {
+  THEME_KEY,
+  parseStoredTheme,
+  resolveTheme,
+  systemTheme,
+  toggleTheme,
+  type Theme,
+} from "./themePreference";
 
-function getPreferredTheme(): string {
-  const stored = localStorage.getItem(THEME_KEY);
-  if (stored) return stored;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches
-    ? DARK
-    : LIGHT;
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+function storedTheme(): Theme | null {
+  return parseStoredTheme(localStorage.getItem(THEME_KEY));
 }
 
-// Reuse the value already set by the inline FOUC-prevention script if available.
-let themeValue: string =
-  (window as unknown as { __theme?: { value: string } }).__theme?.value ??
-  getPreferredTheme();
-
-function persist(): void {
-  localStorage.setItem(THEME_KEY, themeValue);
-  reflect();
-}
+let currentTheme: Theme = resolveTheme(
+  storedTheme(),
+  systemTheme(darkQuery.matches)
+);
 
 function reflect(): void {
   const root = document.firstElementChild;
-  root?.setAttribute("data-theme", themeValue);
-  root?.classList.toggle("dark", themeValue === DARK);
-  document.querySelector("#theme-btn")?.setAttribute("aria-label", themeValue);
+  root?.setAttribute("data-theme", currentTheme);
+  root?.classList.toggle("dark", currentTheme === "dark");
+  document
+    .querySelector("#theme-btn")
+    ?.setAttribute("aria-label", currentTheme);
 
   // Fill <meta name="theme-color"> with the computed background colour so
   // Android's browser chrome matches the page background.
@@ -37,8 +37,9 @@ function reflect(): void {
 function setup(): void {
   reflect();
   document.querySelector("#theme-btn")?.addEventListener("click", () => {
-    themeValue = themeValue === LIGHT ? DARK : LIGHT;
-    persist();
+    currentTheme = toggleTheme(currentTheme);
+    localStorage.setItem(THEME_KEY, currentTheme);
+    reflect();
   });
 }
 
@@ -60,10 +61,8 @@ document.addEventListener("astro:before-swap", event => {
   }
 });
 
-// Sync with OS-level dark/light preference changes.
-window
-  .matchMedia("(prefers-color-scheme: dark)")
-  .addEventListener("change", ({ matches }) => {
-    themeValue = matches ? DARK : LIGHT;
-    persist();
-  });
+// Follow OS dark/light changes. A stored choice still wins, and nothing is written to storage.
+darkQuery.addEventListener("change", ({ matches }) => {
+  currentTheme = resolveTheme(storedTheme(), systemTheme(matches));
+  reflect();
+});
