@@ -1,6 +1,10 @@
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tienviitta-dev",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" },
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
   "routes": [{ "pattern": "tienviitta.dev", "custom_domain": true }]
 }
