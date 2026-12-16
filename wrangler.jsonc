@@ -1,5 +1,6 @@
 {
   "name": "tienviitta-dev",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "tienviitta.dev", "custom_domain": true }]
 }
