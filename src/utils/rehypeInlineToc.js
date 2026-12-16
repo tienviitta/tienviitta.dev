@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildTocTree } from "./buildTocTree";
+import { isPrivateSegment } from "./privatePath";
 
 const TOC_HEADING = /^(table[ -]of[ -])?contents?$|^toc$/i;
 const HEADING_TAG = /^h([1-6])$/;
@@ -140,7 +141,7 @@ export const inlineTocDeprecation = () => ({
       const posts = files.filter(
         file =>
           /\.mdx?$/.test(file) &&
-          !basename(file).startsWith("_") &&
+          !isPrivateSegment(basename(file)) &&
           usesTocHeading(readFileSync(join(dir, file), "utf8"))
       );
       if (!posts.length) return;
