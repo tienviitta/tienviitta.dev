@@ -17,7 +17,8 @@
     "lint": "eslint .",
     "wrangler:dev": "wrangler dev",
     "wrangler:deploy": "pnpm build && wrangler deploy",
-    "verify": "pnpm lint && pnpm format:check && pnpm build && wrangler deploy --dry-run"
+    "verify": "pnpm lint && pnpm format:check && pnpm test && pnpm build && wrangler deploy --dry-run",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.9",
@@ -53,6 +54,7 @@
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.173.1"
   }
 }
